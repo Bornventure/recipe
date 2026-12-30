@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kenyan Boarding School "Flavor" Paste • Interactive Recipe</title>
+  <!-- Google Fonts: Fraunces for nostalgic bold display, DM Sans for crisp UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            chili: {
+              50: '#fff2f0',
+              100: '#ffe0db',
+              500: '#d9381e',
+              600: '#b82914',
+              700: '#911f0f',
+            },
+            turmeric: {
+              100: '#fef3c7',
+              400: '#f5b027',
+              500: '#d99100',
+              600: '#b07200',
+            },
+            onion: {
+              700: '#64253d',
+              800: '#4a182c',
+              900: '#2f0e1c',
+            },
+            dhania: {
+              100: '#e6f5ea',
+              500: '#1f8a4c',
+              600: '#166d3a',
+            },
+            cream: {
+              50: '#fffdf8',
+              100: '#fdf7ec',
+              200: '#f6ead4',
+            },
+            slateink: '#1e1b18',
+          },
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Base styling & smooth animations */
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background-color: #fdf7ec;
+      color: #1e1b18;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(245, 176, 39, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 90% 15%, rgba(217, 56, 30, 0.10) 0%, transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(31, 138, 76, 0.08) 0%, transparent 45%);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(4deg); }
+    }
+    @keyframes floatAlt {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(-5deg); }
+    }
+    @keyframes steamRise {
+      0% { transform: translateY(4px) scaleX(1); opacity: 0; }
+      40% { opacity: 0.65; }
+      100% { transform: translateY(-16px) scaleX(1.25); opacity: 0; }
+    }
+    @keyframes popCheck {
+      0% { transform: scale(0.75); }
+      50% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shimmerOil {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+
+    .animate-float-slow { animation: floatSlow 4.5s ease-in-out infinite; }
+    .animate-float-alt { animation: floatAlt 3.8s ease-in-out infinite; }
+    .steam-1 { animation: steamRise 2.8s ease-in-out infinite; }
+    .steam-2 { animation: steamRise 2.8s ease-in-out 0.9s infinite; }
+    .steam-3 { animation: steamRise 2.8s ease-in-out 1.7s infinite; }
+    .shimmer-oil { animation: shimmerOil 2.6s ease-in-out infinite; }
+
+    /* Custom Checkbox */
+    .check-box {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .checked-item .check-box {
+      background-color: #1f8a4c;
+      border-color: #1f8a4c;
+      animation: popCheck 0.28s ease-out;
+    }
+    .checked-item .item-label {
+      text-decoration: line-through;
+      color: #8c8277;
+    }
+
+    /* Glassy card effect */
+    .warm-card {
+      background: rgba(255, 253, 248, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(100, 37, 61, 0.10);
+      box-shadow: 0 10px 30px -12px rgba(47, 14, 28, 0.12);
+    }
+
+    /* Subtle scrollbar for mobile feel */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #fdf7ec; }
+    ::-webkit-scrollbar-thumb { background: #d6c3a5; border-radius: 999px; }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
+    <div class="bg-onion-900 text-cream-50 px-5 py-3 rounded-full shadow-xl flex items-center gap-2 text-sm font-medium border border-turmeric-400/40 whitespace-nowrap">
+      <span id="toast-icon">✨</span>
+      <span id="toast-text">Copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- App Container (Mobile-First, looks great on 9:16 TikTok & Desktop) -->
+  <main class="max-w-lg mx-auto px-4 pt-5 space-y-6">
+
+    <!-- 1. HERO SECTION -->
+    <section class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-onion-900 via-onion-800 to-chili-700 text-cream-50 p-6 shadow-2xl border border-turmeric-400/20">
+      <!-- Floating decorative SVG accents -->
+      <div class="absolute top-3 right-3 opacity-80 animate-float-slow pointer-events-none" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+          <path d="M24 8C20 12 10 17 8 28C15 27 25 20 27 11C27.5 9 25.5 6.8 24 8Z" fill="#d9381e" stroke="#fef3c7" stroke-width="1.2"/>
+          <path d="M25 9C27 6 29 5 30 6" stroke="#1f8a4c" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="absolute bottom-6 left-3 opacity-70 animate-float-alt pointer-events-none" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#f5b027"/>
+        </svg>
+      </div>
+
+      <!-- Top Badge -->
+      <div class="inline-flex items-center gap-2 bg-cream-50/15 backdrop-blur-md border border-cream-50/20 rounded-full px-3.5 py-1 text-xs font-bold tracking-wide uppercase text-turmeric-100 mb-4">
+        <span class="w-2 h-2 rounded-full bg-dhania-500 animate-pulse"></span>
+        The Dorm-Room Legend • Choma / Kachumbari ya Kupika
+      </div>
+
+      <!-- Hero Grid with Title + Illustrated Jar -->
+      <div class="flex items-center gap-4">
+        <div class="flex-1 min-w-0">
+          <h1 class="font-display text-3xl sm:text-4xl font-black leading-[1.06] tracking-tight">
+            Kenyan Boarding School <span class="text-turmeric-400">"Flavor"</span> Paste
+          </h1>
+          <p class="mt-2.5 text-sm text-cream-100/90 leading-relaxed">
+            Dense, oil-rich seasoning paste used to rescue plain <strong class="text-white">githeri, rice, ugali,</strong> or boiled greens.
+          </p>
+        </div>
+
+        <!-- Custom Inline SVG Illustration of the Spiced Flavor Jar -->
+        <div class="w-28 shrink-0 flex justify-center" aria-hidden="true">
+          <svg viewBox="0 0 120 150" class="w-full h-auto drop-shadow-2xl">
+            <!-- Steam curls -->
+            <path class="steam-1" d="M44 26 Q40 16 46 8" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path class="steam-2" d="M60 22 Q66 12 58 4" stroke="#f5b027" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path class="steam-3" d="M76 26 Q72 16 78 9" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <!-- Jar Lid -->
+            <rect x="28" y="34" width="64" height="14" rx="5" fill="#d99100" stroke="#fef3c7" stroke-width="2"/>
+            <rect x="34" y="38" width="52" height="4" rx="2" fill="#f5b027"/>
+            <!-- Jar Neck -->
+            <rect x="32" y="48" width="56" height="8" rx="3" fill="#fffdf8" fill-opacity="0.25"/>
+            <!-- Jar Body -->
+            <rect x="18" y="54" width="84" height="88" rx="20" fill="#fffdf8" fill-opacity="0.14" stroke="#fef3c7" stroke-width="2.5"/>
+            <!-- Spiced Paste Fill -->
+            <rect x="23" y="69" width="74" height="68" rx="15" fill="#64253d"/>
+            <!-- Glowing Chili Oil Sealing Layer on Top -->
+            <path class="shimmer-oil" d="M23 76 Q40 70 60 76 T97 76 L97 69 Q97 63 85 63 L35 63 Q23 63 23 69 Z" fill="#d9381e"/>
+            <path d="M25 68 Q60 64 95 68" stroke="#f5b027" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+            <!-- Dynamic Protein Specs inside jar (updated via JS) -->
+            <g id="jar-protein-specs">
+              <!-- Populated by JS -->
+            </g>
+            <!-- Fresh Dhania Specks -->
+            <circle cx="38" cy="86" r="2.6" fill="#1f8a4c"/>
+            <circle cx="72" cy="96" r="2.8" fill="#1f8a4c"/>
+            <circle cx="52" cy="118" r="2.4" fill="#1f8a4c"/>
+            <circle cx="80" cy="84" r="2.2" fill="#1f8a4c"/>
+            <circle cx="44" cy="108" r="2.2" fill="#1f8a4c"/>
+            <!-- Label on Jar -->
+            <rect x="31" y="90" width="58" height="28" rx="7" fill="#fdf7ec"/>
+            <text x="60" y="103" text-anchor="middle" font-family="Fraunces, serif" font-weight="900" font-size="9.5" fill="#4a182c">FLAVOR</text>
+            <text id="jar-label-mode" x="60" y="113" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="700" font-size="6.8" fill="#d9381e">BEAN CHILI OIL</text>
+            <!-- Glass Shine Highlight -->
+            <path d="M28 66 L28 124" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.28"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Quick Stats Badges -->
+      <div class="grid grid-cols-4 gap-2 mt-5">
+        <div class="bg-cream-50/10 rounded-2xl p-2 text-center border border-cream-50/10">
+          <div class="text-[10px] uppercase tracking-wider text-turmeric-100/80 font-semibold">Yield</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">~500 ml</div>
+        </div>
+        <div class="bg-cream-50/10 rounded-2xl p-2 text-center border border-cream-50/10">
+          <div class="text-[10px] uppercase tracking-wider text-turmeric-100/80 font-semibold">Servings</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">16–20</div>
+        </div>
+        <div class="bg-cream-50/10 rounded-2xl p-2 text-center border border-cream-50/10">
+          <div class="text-[10px] uppercase tracking-wider text-turmeric-100/80 font-semibold">Prep</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">20 min</div>
+        </div>
+        <div class="bg-cream-50/10 rounded-2xl p-2 text-center border border-cream-50/10">
+          <div class="text-[10px] uppercase tracking-wider text-turmeric-100/80 font-semibold">Cook</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">30–35m</div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE PROTEIN MODE TOGGLE -->
+      <div class="mt-5 bg-onion-900/60 p-1.5 rounded-2xl border border-cream-50/15">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button
+            id="btn-mode-beans"
+            type="button"
+            class="flex items-center justify-center gap-2 py-3 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer"
+          >
+            <span class="text-base">🫘</span>
+            <span>Option A: Beans</span>
+          </button>
+          <button
+            id="btn-mode-beef"
+            type="button"
+            class="flex items-center justify-center gap-2 py-3 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer"
+          >
+            <span class="text-base">🥩</span>
+            <span>Option B: Beef</span>
+          </button>
+        </div>
+      </div>
+      <p id="mode-subtitle" class="mt-2.5 text-center text-xs text-turmeric-100 font-medium">
+        Bean Chili Oil Style • Hearty, blistered & mashed into scoopable paste
+      </p>
+    </section>
+
+    <!-- 2. INTERACTIVE INGREDIENT CHECKLIST -->
+    <section class="warm-card rounded-[1.75rem] p-5 space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-extrabold text-onion-900 flex items-center gap-2">
+            <span>🧺</span> Market & Prep Checklist
+          </h2>
+          <p class="text-xs text-slateink/65 mt-0.5">Tap items as you gather or prep them</p>
+        </div>
+        <button
+          id="btn-copy-shopping"
+          type="button"
+          class="shrink-0 inline-flex items-center gap-1.5 bg-dhania-500 hover:bg-dhania-600 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-md transition"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy List
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span id="checklist-progress-label" class="text-onion-800">0 of 0 items ready</span>
+          <button id="btn-reset-checklist" type="button" class="text-chili-600 hover:underline font-semibold">Reset</button>
+        </div>
+        <div class="h-3 w-full bg-cream-200 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-turmeric-400 via-chili-500 to-dhania-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Checklist Groups Container -->
+      <div id="checklist-container" class="space-y-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE STEP-BY-STEP COOKING GUIDE -->
+    <section class="warm-card rounded-[1.75rem] p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="font-display text-2xl font-extrabold text-onion-900 flex items-center gap-2">
+            <span>🔥</span> Step-by-Step Guide
+          </h2>
+          <p class="text-xs text-slateink/65 mt-0.5">Built-in timers + check off each step</p>
+        </div>
+        <span id="steps-progress-badge" class="bg-turmeric-100 text-onion-900 text-xs font-bold px-3 py-1 rounded-full shrink-0">
+          0/7 Done
+        </span>
+      </div>
+
+      <!-- Optional Tomato Toggle -->
+      <label class="flex items-center justify-between gap-3 bg-chili-50 border border-chili-100 rounded-2xl p-3 cursor-pointer">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🍅</span>
+          <div>
+            <div class="text-xs font-bold text-chili-700">Include Optional Tomato Step?</div>
+            <div class="text-[11px] text-slateink/70">Adds 1 grated ripe tomato cooked dry</div>
+          </div>
+        </div>
+        <input id="toggle-tomato" type="checkbox" class="sr-only peer" checked />
+        <div class="w-11 h-6 bg-cream-200 rounded-full peer peer-checked:bg-chili-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-5 after:h-5 after:rounded-full after:transition-all peer-checked:after:translate-x-5 shadow-inner"></div>
+      </label>
+
+      <!-- Steps Container -->
+      <div id="steps-container" class="space-y-3">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- 4. STORAGE & SERVING NOTES -->
+    <section class="space-y-3">
+      <h2 class="font-display text-2xl font-extrabold text-onion-900 px-1 flex items-center gap-2">
+        <span>🫙</span> Storage & Serving Notes
+      </h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="warm-card rounded-3xl p-4">
+          <div class="w-10 h-10 rounded-2xl bg-dhania-100 flex items-center justify-center text-xl mb-2">❄️</div>
+          <div class="text-xs uppercase font-bold tracking-wider text-dhania-600">Refrigerator</div>
+          <div class="font-display font-black text-xl text-onion-900 mt-0.5">3–4 Weeks</div>
+          <p class="text-xs text-slateink/70 mt-1 leading-relaxed">Keep pressed down under the spiced oil layer.</p>
+        </div>
+        <div class="warm-card rounded-3xl p-4">
+          <div class="w-10 h-10 rounded-2xl bg-turmeric-100 flex items-center justify-center text-xl mb-2">🧊</div>
+          <div class="text-xs uppercase font-bold tracking-wider text-turmeric-600">Freezer</div>
+          <div class="font-display font-black text-xl text-onion-900 mt-0.5">3+ Months</div>
+          <p class="text-xs text-slateink/70 mt-1 leading-relaxed">Won't freeze rock-solid—scoop straight from the tub!</p>
+        </div>
+      </div>
+
+      <div class="warm-card rounded-3xl p-5">
+        <div class="font-bold text-sm text-onion-900 mb-3 flex items-center gap-2">
+          <span>🍛</span> How to Use (1–2 tbsp per meal)
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="bg-cream-100 border border-turmeric-400/40 text-onion-900 text-xs font-bold px-3 py-1.5 rounded-full">🍚 Plain Rice</span>
+          <span class="bg-cream-100 border border-turmeric-400/40 text-onion-900 text-xs font-bold px-3 py-1.5 rounded-full">🌽 Githeri</span>
+          <span class="bg-cream-100 border border-dhania-500/30 text-dhania-600 text-xs font-bold px-3 py-1.5 rounded-full">🥬 Sukuma Wiki</span>
+          <span class="bg-cream-100 border border-dhania-500/30 text-dhania-600 text-xs font-bold px-3 py-1.5 rounded-full">🥗 Cabbage</span>
+          <span class="bg-cream-100 border border-chili-500/30 text-chili-600 text-xs font-bold px-3 py-1.5 rounded-full">🥔 Boiled Potatoes</span>
+          <span class="bg-cream-100 border border-chili-500/30 text-chili-600 text-xs font-bold px-3 py-1.5 rounded-full">🍲 Hot Stew</span>
+        </div>
+        <p class="text-xs text-slateink/75 mt-3 leading-relaxed">
+          Drop 1–2 tablespoons into a hot pan to fry plain staples, or stir a spoonful straight into hot stew right before serving.
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer Credit -->
+    <footer class="text-center text-xs text-slateink/55 pt-2 pb-4">
+      Made for sharing on WhatsApp & TikTok • Enjoy your homemade Kenyan "Flavor" Paste! 🇰🇪
+    </footer>
+  </main>
+
+  <!-- 5. FLOATING SHARE BAR (Bottom Fixed) -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg z-40">
+    <div class="bg-onion-900/95 backdrop-blur-md p-2 rounded-2xl shadow-2xl border border-turmeric-400/30 flex items-center gap-2">
+      <a
+        id="btn-whatsapp-share"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex-1 bg-[#25D366] hover:bg-[#1ebe5d] active:scale-[0.98] text-onion-900 font-extrabold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg transition"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.62-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.96.3.15.49.22.57.35.07.12.07.72-.17 1.4z"/></svg>
+        Share on WhatsApp
+      </a>
+      <button
+        id="btn-copy-recipe"
+        type="button"
+        class="bg-cream-50/15 hover:bg-cream-50/25 active:scale-[0.98] text-cream-50 font-bold text-xs sm:text-sm py-3 px-4 rounded-xl border border-cream-50/20 flex items-center gap-1.5 transition shrink-0"
+      >
+        <span>📋</span>
+        <span>Copy Recipe</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & DATA
+    // =========================================================================
+    const state = {
+      mode: 'beans', // 'beans' | 'beef'
+      includeTomato: true,
+      checkedItems: {},
+      completedSteps: {},
+      timers: {}, // stepId -> { remaining, total, running, intervalId }
+    };
+
+    const PROTEIN_DATA = {
+      beans: {
+        modeTitle: 'Option A — Beans (Bean Chili Oil Style)',
+        shortLabel: 'BEAN CHILI OIL',
+        subtitle: 'Bean Chili Oil Style • Hearty, blistered & mashed into scoopable paste',
+        itemText: '2 cups boiled, tender beans (drained well & air-dried on a towel for 15 min)',
+        step6Title: 'Fry & Mash the Beans',
+        step6TimeLabel: '4–5 min',
+        step6Seconds: 270, // 4.5 min
+        step6Text: 'Tip in the dry boiled beans and fry for 4–5 minutes until their skins blister and turn slightly chewy. Use a fork, mwiko, or masher to crush about half of the beans right in the pan, leaving the rest whole. This creates a dense, scoopable paste suspended in spiced oil.',
+      },
+      beef: {
+        modeTitle: 'Option B — Beef (Classic Boarding School Style)',
+        shortLabel: 'CLASSIC BEEF',
+        subtitle: 'Classic Beef Style • Chewy, dark-edged savory dorm-room legend',
+        itemText: '400–500 g boneless beef, diced very small (par-boiled tender & drained dry)',
+        step6Title: 'Fry the Diced Beef',
+        step6TimeLabel: '6–8 min',
+        step6Seconds: 420, // 7 min
+        step6Text: 'Tip in the dry diced beef and fry for 6–8 minutes, stirring occasionally, until the edges darken and turn chewy and savory.',
+      },
+    };
+
+    function getChecklistGroups() {
+      const p = PROTEIN_DATA[state.mode];
+      return [
+        {
+          id: 'protein',
+          title: 'The Main Protein',
+          badge: state.mode === 'beans' ? 'Option A' : 'Option B',
+          badgeClass: state.mode === 'beans' ? 'bg-dhania-100 text-dhania-600' : 'bg-chili-100 text-chili-600',
+          items: [
+            { id: 'main_protein', text: p.itemText },
+          ],
+        },
+        {
+          id: 'aromatics',
+          title: 'The Aromatic Base & Oil',
+          badge: 'Flavor Core',
+          badgeClass: 'bg-turmeric-100 text-onion-900',
+          items: [
+            { id: 'oil', text: '1 cup (240 ml) liquid vegetable cooking oil' },
+            { id: 'onions', text: '4–5 large red onions, finely chopped' },
+            { id: 'dhania', text: '1 large bunch fresh coriander (dhania), stems & leaves finely chopped' },
+            { id: 'green_chili', text: '4–6 green chilies, finely chopped (adjust to taste)' },
+            { id: 'pilipili_kali', text: '1–2 tsp pilipili kali / bird’s eye chili flakes (optional)' },
+            { id: 'garlic_ginger', text: '1 tbsp garlic & ginger paste or minced cloves (optional)' },
+          ],
+        },
+        {
+          id: 'spices',
+          title: 'The Savory Spice Blend',
+          badge: 'Key Spices',
+          badgeClass: 'bg-chili-100 text-chili-700',
+          items: [
+            { id: 'knorr', text: '2 Knorr Beef Cubes, crumbled' },
+            { id: 'curry', text: '1–2 tbsp curry powder' },
+            { id: 'royco', text: '1 tbsp Royco Mchuzi Mix' },
+            { id: 'tomato', text: '1 medium ripe tomato, finely grated/chopped (optional)' },
+            { id: 'salt', text: 'Salt to taste (taste last—cubes & Royco are salty!)' },
+          ],
+        },
+        {
+          id: 'essentials',
+          title: 'Extra & Missing Kitchen Essentials',
+          badge: 'Don’t Forget!',
+          badgeClass: 'bg-onion-800 text-turmeric-100',
+          highlight: true,
+          items: [
+            { id: 'jar', text: 'Clean, dry 500 ml glass jar or airtight container with lid' },
+            { id: 'towels', text: 'Paper towels or clean kitchen towel (for drying protein)' },
+            { id: 'sufuria', text: 'Wide sufuria or deep frying pan' },
+            { id: 'mwiko', text: 'Mwiko, fork, or masher (especially for mashing beans)' },
+            { id: 'grater', text: 'Grater (if grating the optional tomato)' },
+            { id: 'extra_oil', text: 'Optional extra oil splash to form the top sealing layer' },
+          ],
+        },
+      ];
+    }
+
+    function getSteps() {
+      const p = PROTEIN_DATA[state.mode];
+      const steps = [
+        {
+          id: 'step1',
+          num: 1,
+          title: 'Prep your protein completely dry',
+          body: state.mode === 'beans'
+            ? 'Spread your drained, cooked beans on a clean plate or kitchen towel for 10–15 minutes so surface moisture evaporates. Wet beans cause hot oil to splatter and shorten shelf life.'
+            : 'Spread your drained, par-boiled diced beef on a clean plate or kitchen towel for 10–15 minutes so surface moisture evaporates. Dry beef fries chewy instead of steaming.',
+          timeLabel: '15 min',
+          seconds: 900,
+        },
+        {
+          id: 'step2',
+          num: 2,
+          title: 'Caramelize the red onions in oil',
+          body: 'Pour the entire 1 cup of cooking oil into a wide sufuria or deep frying pan over medium heat. Add chopped red onions (plus garlic/ginger if using). Fry slowly, stirring often for 12–15 minutes, until deep golden brown and crisp at the edges.',
+          timeLabel: '12–15 min',
+          seconds: 810,
+        },
+        {
+          id: 'step3',
+          num: 3,
+          title: 'Infuse with chilies & crisp the dhania',
+          body: 'Toss in the chopped green chilies, extra pilipili kali, and finely chopped dhania (stems and leaves). Fry for 2–3 minutes until the dhania stops sizzling loudly, crisps up, and darkens slightly.',
+          timeLabel: '3 min',
+          seconds: 180,
+        },
+        {
+          id: 'step4',
+          num: 4,
+          title: 'Bloom the boarding school spice blend',
+          body: 'Turn heat down to medium-low. Add crumbled Knorr Beef Cubes, curry powder, and Royco Mchuzi Mix. Stir continuously for 60 seconds so the spices toast and bloom without burning.',
+          timeLabel: '60 sec',
+          seconds: 60,
+        },
+      ];
+
+      if (state.includeTomato) {
+        steps.push({
+          id: 'step5',
+          num: 5,
+          title: 'Optional Tomato Step',
+          body: 'Add the 1 grated ripe tomato now and fry until every drop of water evaporates and a thick red paste separates cleanly from the oil.',
+          timeLabel: '3–4 min',
+          seconds: 210,
+        });
+      }
+
+      steps.push(
+        {
+          id: 'step6',
+          num: state.includeTomato ? 6 : 5,
+          title: p.step6Title,
+          body: p.step6Text,
+          timeLabel: p.step6TimeLabel,
+          seconds: p.step6Seconds,
+        },
+        {
+          id: 'step7',
+          num: state.includeTomato ? 7 : 6,
+          title: 'Season, cool & seal for storage',
+          body: 'Remove from heat and taste before adding salt. Cool completely to room temperature in the pan, then transfer to a clean dry jar. Press down gently so a thin layer of spiced oil sits on top to seal out air.',
+          timeLabel: null,
+          seconds: 0,
+        }
+      );
+
+      return steps;
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', '-translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, '✅');
+      } catch (e) {
+        showToast('Could not copy automatically', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function renderModeUI() {
+      const isBeans = state.mode === 'beans';
+      const btnBeans = document.getElementById('btn-mode-beans');
+      const btnBeef = document.getElementById('btn-mode-beef');
+
+      if (isBeans) {
+        btnBeans.className = 'flex items-center justify-center gap-2 py-3 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer bg-turmeric-400 text-onion-900 shadow-lg';
+        btnBeef.className = 'flex items-center justify-center gap-2 py-3 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer text-cream-100/80 hover:text-white';
+      } else {
+        btnBeef.className = 'flex items-center justify-center gap-2 py-3 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer bg-chili-500 text-white shadow-lg';
+        btnBeans.className = 'flex items-center justify-center gap-2 py-3 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer text-cream-100/80 hover:text-white';
+      }
+
+      document.getElementById('mode-subtitle').textContent = PROTEIN_DATA[state.mode].subtitle;
+      document.getElementById('jar-label-mode').textContent = PROTEIN_DATA[state.mode].shortLabel;
+
+      // Update Jar SVG protein specs
+      const specs = document.getElementById('jar-protein-specs');
+      if (isBeans) {
+        specs.innerHTML = `
+          <ellipse cx="36" cy="126" rx="7" ry="4.5" fill="#8b2635" transform="rotate(-15 36 126)"/>
+          <ellipse cx="64" cy="129" rx="7.5" ry="4.5" fill="#a2313b" transform="rotate(10 64 129)"/>
+          <ellipse cx="83" cy="124" rx="6.5" ry="4" fill="#8b2635" transform="rotate(-8 83 124)"/>
+          <ellipse cx="42" cy="80" rx="6" ry="3.8" fill="#a2313b" transform="rotate(20 42 80)"/>
+          <ellipse cx="78" cy="79" rx="5.5" ry="3.5" fill="#8b2635" transform="rotate(-18 78 79)"/>
+        `;
+      } else {
+        specs.innerHTML = `
+          <rect x="30" y="121" width="11" height="9" rx="2.5" fill="#3a120d" transform="rotate(-10 35 125)"/>
+          <rect x="60" y="123" width="12" height="9" rx="2.5" fill="#4f1b14" transform="rotate(12 66 127)"/>
+          <rect x="79" y="119" width="10" height="8" rx="2" fill="#3a120d" transform="rotate(-6 84 123)"/>
+          <rect x="36" y="76" width="9" height="8" rx="2" fill="#4f1b14" transform="rotate(18 40 80)"/>
+          <rect x="72" y="75" width="9" height="8" rx="2" fill="#3a120d" transform="rotate(-14 76 79)"/>
+        `;
+      }
+
+      updateWhatsAppLink();
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      const groups = getChecklistGroups();
+      let total = 0;
+      let checked = 0;
+
+      container.innerHTML = groups.map(group => {
+        const itemsHtml = group.items.map(item => {
+          total++;
+          const isChecked = !!state.checkedItems[item.id];
+          if (isChecked) checked++;
+          return `
+            <button
+              type="button"
+              data-check-id="${item.id}"
+              class="w-full text-left flex items-start gap-3 p-2.5 rounded-xl transition hover:bg-cream-100/90 active:scale-[0.99] ${isChecked ? 'checked-item' : ''}"
+            >
+              <span class="check-box mt-0.5 w-5 h-5 shrink-0 rounded-md border-2 border-onion-700/35 flex items-center justify-center bg-white">
+                ${isChecked ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+              </span>
+              <span class="item-label text-sm text-slateink leading-snug">${item.text}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl p-3 border ${group.highlight ? 'bg-turmeric-100/45 border-turmeric-400/50' : 'bg-cream-50/70 border-cream-200'}">
+            <div class="flex items-center justify-between gap-2 mb-2 px-1">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-onion-900">${group.title}</h3>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${group.badgeClass}">${group.badge}</span>
+            </div>
+            <div class="space-y-0.5">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      const pct = total ? Math.round((checked / total) * 100) : 0;
+      document.getElementById('checklist-progress-label').textContent = `${checked} of ${total} items ready (${pct}%)`;
+      document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+
+      // Bind item clicks
+      container.querySelectorAll('[data-check-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-check-id');
+          state.checkedItems[id] = !state.checkedItems[id];
+          renderChecklist();
+        });
+      });
+    }
+
+    function renderSteps() {
+      const container = document.getElementById('steps-container');
+      const steps = getSteps();
+      let doneCount = 0;
+
+      container.innerHTML = steps.map(step => {
+        const isDone = !!state.completedSteps[step.id];
+        if (isDone) doneCount++;
+
+        const timer = state.timers[step.id] || {
+          remaining: step.seconds,
+          total: step.seconds,
+          running: false,
+        };
+        const timerPct = timer.total ? Math.max(0, (timer.remaining / timer.total) * 100) : 0;
+
+        const timerHtml = step.seconds > 0 ? `
+          <div class="mt-3 bg-cream-100 border border-cream-200 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm">⏱️</span>
+                <span class="font-mono font-bold text-sm text-onion-900" data-timer-display="${step.id}">${formatMMSS(timer.remaining)}</span>
+                <span class="text-[11px] text-slateink/60">(${step.timeLabel})</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-timer-toggle="${step.id}" class="text-xs font-bold px-3 py-1 rounded-full ${timer.running ? 'bg-chili-500 text-white' : 'bg-onion-900 text-cream-50'} active:scale-95 transition">
+                  ${timer.running ? 'Pause' : 'Start'}
+                </button>
+                <button type="button" data-timer-reset="${step.id}" class="text-xs font-bold px-2.5 py-1 rounded-full bg-cream-200 text-onion-900 active:scale-95 transition">
+                  ↺
+                </button>
+              </div>
+            </div>
+            <div class="h-1.5 w-full bg-cream-200 rounded-full overflow-hidden">
+              <div data-timer-bar="${step.id}" class="h-full bg-chili-500 transition-all duration-500" style="width: ${timerPct}%"></div>
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <div class="rounded-2xl p-4 border transition-all duration-200 ${isDone ? 'bg-dhania-100/50 border-dhania-500/40' : 'bg-white border-cream-200 shadow-sm'}">
+            <div class="flex items-start gap-3">
+              <button
+                type="button"
+                data-step-toggle="${step.id}"
+                class="mt-0.5 w-7 h-7 shrink-0 rounded-full flex items-center justify-center font-display font-black text-sm transition ${isDone ? 'bg-dhania-500 text-white' : 'bg-onion-900 text-turmeric-400'}"
+                aria-label="Mark step ${step.num} complete"
+              >
+                ${isDone ? '✓' : step.num}
+              </button>
+              <div class="flex-1 min-w-0">
+                <h3 class="font-bold text-sm sm:text-base text-onion-900 ${isDone ? 'line-through opacity-65' : ''}">${step.title}</h3>
+                <p class="text-xs sm:text-sm text-slateink/80 mt-1 leading-relaxed">${step.body}</p>
+                ${timerHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('steps-progress-badge').textContent = `${doneCount}/${steps.length} Done`;
+
+      // Bind step toggles
+      container.querySelectorAll('[data-step-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-step-toggle');
+          state.completedSteps[id] = !state.completedSteps[id];
+          renderSteps();
+          const allDone = getSteps().every(s => state.completedSteps[s.id]);
+          if (allDone) {
+            fireConfetti();
+            showToast('Legend! Your Flavor Paste is ready! 🎉', '🔥');
+          }
+        });
+      });
+
+      // Bind timer buttons
+      container.querySelectorAll('[data-timer-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => toggleTimer(btn.getAttribute('data-timer-toggle')));
+      });
+      container.querySelectorAll('[data-timer-reset]').forEach(btn => {
+        btn.addEventListener('click', () => resetTimer(btn.getAttribute('data-timer-reset')));
+      });
+    }
+
+    // =========================================================================
+    // TIMER LOGIC
+    // =========================================================================
+    function toggleTimer(stepId) {
+      const step = getSteps().find(s => s.id === stepId);
+      if (!step) return;
+      if (!state.timers[stepId]) {
+        state.timers[stepId] = { remaining: step.seconds, total: step.seconds, running: false, intervalId: null };
+      }
+      const t = state.timers[stepId];
+      if (t.running) {
+        clearInterval(t.intervalId);
+        t.running = false;
+      } else {
+        if (t.remaining <= 0) t.remaining = t.total;
+        t.running = true;
+        t.intervalId = setInterval(() => {
+          t.remaining--;
+          const disp = document.querySelector(`[data-timer-display="${stepId}"]`);
+          const bar = document.querySelector(`[data-timer-bar="${stepId}"]`);
+          if (disp) disp.textContent = formatMMSS(Math.max(0, t.remaining));
+          if (bar) bar.style.width = `${Math.max(0, (t.remaining / t.total) * 100)}%`;
+
+          if (t.remaining <= 0) {
+            clearInterval(t.intervalId);
+            t.running = false;
+            showToast(`Timer done: ${step.title}!`, '⏰');
+            renderSteps();
+          }
+        }, 1000);
+      }
+      renderSteps();
+    }
+
+    function resetTimer(stepId) {
+      const step = getSteps().find(s => s.id === stepId);
+      if (!step) return;
+      if (state.timers[stepId]?.intervalId) {
+        clearInterval(state.timers[stepId].intervalId);
+      }
+      state.timers[stepId] = { remaining: step.seconds, total: step.seconds, running: false, intervalId: null };
+      renderSteps();
+    }
+
+    // =========================================================================
+    // SHARE TEXT BUILDERS
+    // =========================================================================
+    function buildShoppingListText() {
+      const groups = getChecklistGroups();
+      let out = `🇰🇪 *Kenyan Boarding School "Flavor" Paste*\n(${PROTEIN_DATA[state.mode].modeTitle})\n\n*SHOPPING & PREP LIST:*\n`;
+      groups.forEach(g => {
+        out += `\n*${g.title}*\n`;
+        g.items.forEach(item => {
+          out += `${state.checkedItems[item.id] ? '✅' : '⬜'} ${item.text}\n`;
+        });
+      });
+      return out.trim();
+    }
+
+    function buildFullRecipeText() {
+      const p = PROTEIN_DATA[state.mode];
+      const steps = getSteps();
+      let out = `🔥 *Kenyan Boarding School "Flavor" Paste* 🔥\n${p.modeTitle}\nYield: ~500 ml jar (16–20 servings)\n\n`;
+      out += buildShoppingListText() + '\n\n*INSTRUCTIONS:*\n';
+      steps.forEach(s => {
+        out += `${s.num}. *${s.title}:* ${s.body}\n`;
+      });
+      out += `\n*STORAGE:*\n❄️ Fridge: 3–4 weeks | 🧊 Freezer: 3+ months (scoopable!)\n`;
+      return out.trim();
+    }
+
+    function updateWhatsAppLink() {
+      const teaser = `🔥 Try this Kenyan Boarding School "Flavor" Paste (${state.mode === 'beans' ? 'Bean Chili Oil' : 'Classic Beef'} Style)! The dorm-room legend for githeri, rice, sukuma & ugali.\n\n` + buildFullRecipeText();
+      document.getElementById('btn-whatsapp-share').href = `https://wa.me/?text=${encodeURIComponent(teaser)}`;
+    }
+
+    // =========================================================================
+    // CONFETTI CELEBRATION
+    // =========================================================================
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#d9381e', '#f5b027', '#1f8a4c', '#64253d', '#fffdf8'];
+      const particles = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 100,
+        r: 4 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2 + Math.random() * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * Math.PI,
+      }));
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 0.08;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 120) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+
+    // =========================================================================
+    // INITIALIZE EVENTS
+    // =========================================================================
+    document.getElementById('btn-mode-beans').addEventListener('click', () => {
+      state.mode = 'beans';
+      renderModeUI();
+      renderChecklist();
+      renderSteps();
+    });
+    document.getElementById('btn-mode-beef').addEventListener('click', () => {
+      state.mode = 'beef';
+      renderModeUI();
+      renderChecklist();
+      renderSteps();
+    });
+    document.getElementById('toggle-tomato').addEventListener('change', (e) => {
+      state.includeTomato = e.target.checked;
+      renderSteps();
+    });
+    document.getElementById('btn-reset-checklist').addEventListener('click', () => {
+      state.checkedItems = {};
+      renderChecklist();
+      showToast('Checklist reset', '↺');
+    });
+    document.getElementById('btn-copy-shopping').addEventListener('click', () => {
+      copyTextToClipboard(buildShoppingListText(), 'Shopping list copied for WhatsApp!');
+    });
+    document.getElementById('btn-copy-recipe').addEventListener('click', () => {
+      copyTextToClipboard(buildFullRecipeText(), 'Full recipe copied!');
+    });
+
+    // Boot app
+    renderModeUI();
+    renderChecklist();
+    renderSteps();
+  </script>
+</body>
+</html>
